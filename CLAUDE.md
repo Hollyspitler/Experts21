@@ -14,6 +14,7 @@ This repository holds the research and an AI expert team that advises an owner o
 | `.claude/skills/<skill-name>/SKILL.md` | 38 project skills: the 36 roster skills plus `team-orchestration` and `agent-and-skill-authoring` |
 | `knowledge/<agent-id>/` | One knowledge folder per agent (32). Each has a README saying which documents belong there. The agent reads its whole folder before every answer |
 | `docs/agent-brains.md` | Each agent's model (opus, sonnet or haiku), why, and its personality: first name, voice and working style |
+| `web/` | React web app for chatting with any agent or the whole team; reads the agents, skills, knowledge folders and research at build time. Deploys to Netlify via `netlify.toml` (see `web/README.md`). Rebuild it after team changes by pushing to `main` |
 | `scripts/validate_team.py` | Checks that agents, skills, the roster, `docs/agent-brains.md` and the knowledge folders agree. Run it after any change to the team |
 
 ## The team

@@ -1,0 +1,21 @@
+# Netlify reads this file automatically. No extra settings are needed in the UI.
+# The only thing to add in Netlify is the ANTHROPIC_API_KEY environment variable
+# (and, optionally, APP_PASSWORD). See web/README.md.
+
+[build]
+  # Build from the web/ folder. The build step reads the agents, skills,
+  # knowledge folders and research from the rest of this repository.
+  base = "web"
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+  # Always rebuild. The app is built from the agents, knowledge folders and
+  # research outside web/, so a change there must trigger a deploy too.
+  ignore = "exit 1"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+

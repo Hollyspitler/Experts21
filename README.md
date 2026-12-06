@@ -8,3 +8,4 @@ Research and an AI expert team for opening an independent specialty coffee shop 
 - How Claude uses the team in this repo: [CLAUDE.md](CLAUDE.md)
 - Each agent's model and personality: [docs/agent-brains.md](docs/agent-brains.md)
 - Each agent's own documents: `knowledge/<agent-id>/`
+- Web app to chat with the experts (React + Netlify Function, deployable to Netlify): [web/README.md](web/README.md)
