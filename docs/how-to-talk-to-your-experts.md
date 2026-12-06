@@ -18,7 +18,9 @@ The experts are Claude Code project subagents in `.claude/agents/`, and their sh
    - `@agent-id` (for example `@financial-analyst`) goes straight to that expert. Claude Code's own mention form, `@agent-financial-analyst`, picked from the `@` menu, works too.
    - `@team` or `@team group-name:` goes to `engagement-lead`, which asks everyone (or that group) for short answers.
 3. Want every message to go through the orchestrator? Start the session with `claude --agent engagement-lead`.
-4. Type `/agents` to see the whole team, or run a skill yourself with `/skill-name` (for example `/decision-memo`).
+4. You can also call an expert by first name, for example "Ask Priya…" for `financial-analyst`. Every name, model and personality is in [agent-brains.md](agent-brains.md).
+5. To give an expert your own documents (a lease draft, quotes, visit notes), put them in its folder under `knowledge/<agent-id>/`. It reads that folder before every answer.
+6. Type `/agents` to see the whole team, or run a skill yourself with `/skill-name` (for example `/decision-memo`).
 
 If Claude doesn't route a plain question to the orchestrator, start it with "Ask engagement-lead:".
 

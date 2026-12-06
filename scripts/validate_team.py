@@ -12,6 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from roster_data import parse, ROOT  # noqa: E402
 
 AGENTS_DIR = ROOT / ".claude" / "agents"
+KNOWLEDGE_DIR = ROOT / "knowledge"
+BRAINS = ROOT / "docs" / "agent-brains.md"
+MODELS = {"opus", "sonnet", "haiku"}
 SKILLS_DIR = ROOT / ".claude" / "skills"
 EXTRA_AGENTS = {"team-builder"}  # agents outside the roster
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -122,6 +125,49 @@ for s, info in roster_skills.items():
 unused = set(skill_files) - set(used_by)
 for s in sorted(unused):
     warnings.append(f"skill {s} is not used by any agent")
+
+# Brains, personalities and knowledge folders
+brains = {}
+if BRAINS.exists():
+    for line in BRAINS.read_text().splitlines():
+        m = re.match(r"\|\s*`([a-z0-9-]+)`\s*\|\s*([^|]+?)\s*\|[^|]*\|\s*\*\*([a-z]+)\*\*\s*\|", line)
+        if m:
+            brains[m.group(1)] = (m.group(2), m.group(3))
+else:
+    errors.append("docs/agent-brains.md is missing")
+names_seen = {}
+for f in sorted(AGENTS_DIR.rglob("*.md")):
+    fm, body = frontmatter(f)
+    name = fm.get("name")
+    if not name:
+        continue
+    model = fm.get("model")
+    if model not in MODELS:
+        errors.append(f"agent {name}: model must be one of {sorted(MODELS)}, got {model!r}")
+    if name not in brains:
+        errors.append(f"agent {name}: no row in docs/agent-brains.md")
+    else:
+        first, bmodel = brains[name]
+        if bmodel != model:
+            errors.append(f"agent {name}: model {model} in file but {bmodel} in docs/agent-brains.md")
+        if f"**Name:** {first}." not in body:
+            errors.append(f"agent {name}: personality name {first} from docs/agent-brains.md not in its prompt")
+        if first in names_seen:
+            errors.append(f"agents {names_seen[first]} and {name} share the first name {first}")
+        names_seen[first] = name
+    if "## Your personality" not in body or "**Voice:**" not in body or "**Working style:**" not in body:
+        errors.append(f"agent {name}: missing personality section (name, voice, working style)")
+    if not (KNOWLEDGE_DIR / name / "README.md").exists():
+        errors.append(f"agent {name}: missing knowledge/{name}/README.md")
+    if f"knowledge/{name}/" not in body:
+        errors.append(f"agent {name}: prompt does not tell it to read knowledge/{name}/")
+for b in brains:
+    if b not in agent_files:
+        errors.append(f"docs/agent-brains.md lists unknown agent {b}")
+if KNOWLEDGE_DIR.exists():
+    for d in KNOWLEDGE_DIR.iterdir():
+        if d.is_dir() and d.name not in agent_files:
+            warnings.append(f"knowledge/{d.name}/ has no matching agent")
 
 n = len(agent_files)
 if not 10 <= n <= 50:
