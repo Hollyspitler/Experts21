@@ -8,7 +8,19 @@ This guide shows how to ask questions of the expert agents listed in [expert-ros
 
 The orchestrator is `engagement-lead`. It reads your question, decides which experts to bring in, sends each one a focused sub-question, checks their answers against each other, and gives you one combined answer.
 
-The `@agent-id` style used below is a suggested convention. When you build the agents, set up `engagement-lead` to recognize `@agent-id`, `@team` and plain questions as described here.
+## Before you start
+
+The experts are Claude Code project subagents in `.claude/agents/`, and their shared skills are in `.claude/skills/`. To use them:
+
+1. Open Claude Code in this repository (`claude` in the repo folder, or open the repo in the Claude desktop app, web app or IDE extension). The project's `CLAUDE.md` tells Claude how to route your messages.
+2. Type your question. The routing works like this:
+   - A plain question goes to `engagement-lead`, which brings in the experts.
+   - `@agent-id` (for example `@financial-analyst`) goes straight to that expert. Claude Code's own mention form, `@agent-financial-analyst`, picked from the `@` menu, works too.
+   - `@team` or `@team group-name:` goes to `engagement-lead`, which asks everyone (or that group) for short answers.
+3. Want every message to go through the orchestrator? Start the session with `claude --agent engagement-lead`.
+4. Type `/agents` to see the whole team, or run a skill yourself with `/skill-name` (for example `/decision-memo`).
+
+If Claude doesn't route a plain question to the orchestrator, start it with "Ask engagement-lead:".
 
 ## 1. Ask the orchestrator: example prompts
 
@@ -130,11 +142,32 @@ Start the message with `@team`. The orchestrator sends the question to all 31 ex
 
 **When to use it:** reviews, brainstorms, and "what are we missing?" questions. For a specific decision, the orchestrator prompts in section 1 work better, because only the experts who matter answer and they go deeper.
 
-**Keep it manageable:** with 31 experts, ask for short answers and let them say "nothing to add". You can also ask one group at a time using the group names from the roster:
+**Keep it manageable:** with 31 experts, ask for short answers and let them say "nothing to add". You can also ask one group at a time. The group names are:
+
+| Group | Experts |
+|---|---|
+| `strategy-and-business` | `engagement-lead`, `market-analyst`, `competitor-analyst`, `customer-insights`, `site-selection` |
+| `coffee-and-product` | `coffee-director`, `menu-developer`, `procurement` |
+| `finance` | `financial-analyst`, `funding-advisor`, `pricing-strategist`, `tax-accountant` |
+| `legal-and-compliance` | `business-attorney`, `permits-specialist`, `food-safety`, `employment-compliance` |
+| `design-build-and-technology` | `cafe-architect`, `construction-pm`, `equipment-specialist`, `tech-specialist` |
+| `operations-and-people` | `operations-manager`, `people-lead` |
+| `marketing-and-community` | `brand-strategist`, `social-content`, `digital-growth`, `pr-launch`, `community-partnerships`, `cultural-advisor` |
+| `risk` | `risk-manager`, `insurance-advisor`, `continuity-planner` |
+
+Short forms such as `legal`, `marketing` or `operations` also work.
 
 > @team finance: Check our startup budget and tell me which line items look too low.
 
 > @team legal-and-compliance: What could get us fined or shut down in our first year?
+
+## 4. Change the team
+
+Ask the meta agent, `team-builder`, to add or improve experts and skills. It writes the files, wires skills to agents, updates the roster and this guide, and runs `python3 scripts/validate_team.py`.
+
+> @team-builder Add a `catering-sales` expert who builds office catering packages and prices. Give it the skills it needs (such as `recipe-costing` and `community-engagement`), and add it to the marketing-and-community group.
+
+> @team-builder Review the `lease-analysis` skill and make the counter-proposal section more specific to Miami landlords.
 
 ## Quick reference
 
@@ -145,3 +178,4 @@ Start the message with `@team`. The orchestrator sends the question to all 31 ex
 | Two or three specific views | `@agent-id @agent-id` + question | Those experts, plus a shared answer |
 | Every point of view | `@team` + question | All 31 experts, summarized by `engagement-lead` |
 | One group's view | `@team group-name:` + question | The experts in that roster group |
+| Add or improve an expert or skill | `@team-builder` + request | The meta agent |
